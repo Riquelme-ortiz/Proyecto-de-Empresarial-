@@ -1,0 +1,86 @@
+5. SW2 (lado R2 )
+================================================================================
+enable
+configure terminal
+hostname SW2
+banner motd #Acceso restringido - Riquelme Ortiz Segura - 20260541#
+spanning-tree mode rapid-pvst
+spanning-tree vlan 300,500,999 root primary
+spanning-tree portfast bpduguard default
+
+vlan 300
+ name Docentes-Estudiantes
+vlan 500
+ name Academicos
+vlan 999
+ name Admin-Nativa
+exit
+
+ip dhcp snooping
+no ip dhcp snooping information option
+ip dhcp snooping vlan 300,500
+ip arp inspection vlan 300,500
+
+! --- EtherChannel LACP grupo 1 hacia SW1 ---
+interface range FastEthernet0/23 - 24
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 300,500,999
+ switchport nonegotiate
+ channel-group 1 mode active
+ no shutdown
+exit
+
+interface Port-channel1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 300,500,999
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+exit
+
+! --- Trunk hacia R2 ---
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 300,500,999
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+ spanning-tree guard root
+ no shutdown
+exit
+
+! --- Puertos de acceso ---
+interface range FastEthernet0/9 , FastEthernet0/17
+ switchport mode access
+ switchport access vlan 500
+exit
+! Fa0/5 = PC Docente segun el diagrama
+interface range FastEthernet0/5 , FastEthernet0/6 , FastEthernet0/20
+ switchport mode access
+ switchport access vlan 300
+exit
+
+interface range FastEthernet0/5 , FastEthernet0/6 , FastEthernet0/9 , FastEthernet0/17 , FastEthernet0/20
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+
+! --- Puertos sin uso ---
+interface range FastEthernet0/1 - 4 , FastEthernet0/7 - 8 , FastEthernet0/10 - 16 , FastEthernet0/18 - 19 , FastEthernet0/21 - 22 , GigabitEthernet0/2
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+
+end
+write memory
