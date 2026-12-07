@@ -1,0 +1,9 @@
+10. WLC-3504 
+================================================================================
+Acceso: Admin / Cisco123
+Management: | IP 5.41.72.2 | 255.255.254.0 | GW 5.41.72.1
+            DHCP Server 5.41.75.97
+WLANs (WPA2-Personal, PSK Cisco123, Enabled, interface management):
+  Corporativos, Biblioteca, Campus
+AP-BIBLIOTECA: Corporativos y Biblioteca
+AP-LOBBY:      Campus y Corporativos
