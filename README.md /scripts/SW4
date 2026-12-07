@@ -1,0 +1,71 @@
+================================================================================
+3. SW4
+================================================================================
+enable
+configure terminal
+hostname SW3
+banner motd #Acceso restringido - Riquelme Ortiz Segura - 20260541#
+spanning-tree mode rapid-pvst
+spanning-tree portfast bpduguard default
+
+vlan 6
+ name WIFI
+vlan 7
+ name Nativa
+exit
+
+ip dhcp snooping
+no ip dhcp snooping information option
+ip dhcp snooping vlan 6
+ip arp inspection vlan 6
+
+! --- Uplink a SMC1 ---
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk native vlan 7
+ switchport trunk allowed vlan 6,7
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+ no shutdown
+exit
+
+! --- APs (clientes DHCP: NO trusted) ---
+interface range FastEthernet0/2 - 3
+ switchport mode access
+ switchport access vlan 6
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+
+! --- WLC (IP estatica 5.41.72.2). Sin port-security: por este puerto salen las
+!     MAC de todos los clientes wifi y apagaria el puerto ---
+interface GigabitEthernet0/2
+ switchport mode access
+ switchport access vlan 6
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+
+! --- Puertos sin uso ---
+interface range FastEthernet0/1 , FastEthernet0/4 - 24
+ switchport mode access
+ switchport access vlan 7
+ shutdown
+exit
+
+end
+write memory
+
+
