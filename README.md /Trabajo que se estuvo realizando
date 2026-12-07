@@ -1,4 +1,4 @@
-## 4. Tecnologías y en qué se basa cada una
+Que se Realizo en el proyecto explicacion 
 
 ### VLANs e inter-VLAN routing
 Una VLAN separa una red física en dominios de broadcast lógicos. Para que las VLANs se comuniquen se necesita un dispositivo de capa 3:
