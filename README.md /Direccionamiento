@@ -13,3 +13,23 @@ El prefijo `X.X = 5.41` sale de la matrícula `2026-0541`.
 | **300** | Docentes/Estudiantes | 1500 | `5.41.64.0/21` | VIP `5.41.64.1` |
 | **500** | Académicos | 20 | `5.41.75.32/27` | VIP `5.41.75.33` |
 | **999** | Admin/Nativa | N/A | *sin IP* | N/A |
+
+### Enlaces WAN
+
+| Enlace | Red | Extremos |
+| :--- | :--- | :--- |
+| **R3 – SMC1** | `5.41.75.96/30` | `.97` / `.98` |
+| **R3 – R1** | `5.41.75.100/30` | `.101` / `.102` |
+| **R3 – R2** | `5.41.75.104/30` | `.105` / `.106` |
+| **R3 – ISP** | `209.165.200.224/29` | `.225` / `.226` |
+
+Servidores (IP fija):`MAIL 5.41.74.130` - `DNS/WEB 5.41.74.131` - `FTP 5.41.74.132`
+
+Se aplicó **VLSM**: cada red se dimensionó según los hosts requeridos.
+
+* 64 hosts** → `/25` (126 útiles)
+* 100 hosts** → `/25` (126 útiles)
+* 25 y 16 hosts** → `/27` (30 útiles)
+* 350 hosts** → `/23` (510 útiles)
+* 1500 hosts** → `/21` (2046 útiles)
+* Enlaces entre routers** → `/30` (2 útiles)
