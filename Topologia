@@ -1,7 +1,0 @@
-Topología
-
-Zona                       | Equipos
-Núcleo/Borde	             | R3-DHCP, ISP, Google
-Campus/Docentes/Académicos | R1, R2, SW1, SW2 (HSRP + LACP)
-Servidores y Empleados	   | SMC1 (multicapa), SWM1
-Inalámbrico	               | SW3, WLC, AP-BIBLIOTECA, AP-LOBBY
