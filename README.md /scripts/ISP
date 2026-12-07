@@ -1,0 +1,20 @@
+9. ISP
+================================================================================
+enable
+configure terminal
+hostname ISP
+banner motd #Acceso restringido - Riquelme Ortiz Segura - 20260541#
+
+interface GigabitEthernet0/0/0
+ ip address 209.165.200.226 255.255.255.248
+ no shutdown
+exit
+interface GigabitEthernet0/0
+ ip address 8.8.8.1 255.255.255.0
+ no shutdown
+exit
+
+ip route 5.41.0.0 255.255.0.0 209.165.200.225
+
+end
+write memory
