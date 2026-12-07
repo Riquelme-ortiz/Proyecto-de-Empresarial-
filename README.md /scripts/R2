@@ -1,0 +1,48 @@
+R2 
+================================================================================
+enable
+configure terminal
+hostname R2
+banner motd #Acceso restringido - Riquelme Ortiz Segura - 20260541#
+
+interface GigabitEthernet0/1
+ no ip address
+ no shutdown
+exit
+
+interface GigabitEthernet0/1.300
+ encapsulation dot1Q 300
+ ip address 5.41.64.3 255.255.248.0
+ ip helper-address 5.41.75.105
+ standby 1 ip 5.41.64.1
+ standby 1 priority 110
+ standby 1 preempt
+exit
+
+interface GigabitEthernet0/1.500
+ encapsulation dot1Q 500
+ ip address 5.41.75.35 255.255.255.224
+ ip helper-address 5.41.75.105
+ standby 2 ip 5.41.75.33
+ standby 2 priority 110
+ standby 2 preempt
+exit
+
+interface GigabitEthernet0/1.999
+ encapsulation dot1Q 999 native
+ ip address 5.41.75.115 255.255.255.248
+ standby 3 ip 5.41.75.113
+ standby 3 priority 110
+ standby 3 preempt
+exit
+
+interface GigabitEthernet0/1/0
+ description A R3-DHCP
+ ip address 5.41.75.106 255.255.255.252
+ no shutdown
+exit
+
+ip route 0.0.0.0 0.0.0.0 5.41.75.105
+
+end
+write memory
