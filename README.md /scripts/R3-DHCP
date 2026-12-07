@@ -1,0 +1,89 @@
+R3-DHCP
+================================================================================
+
+enable
+configure terminal
+hostname R3-DHCP
+banner motd #Acceso restringido - Riquelme Ortiz Segura - 20260541#
+
+interface GigabitEthernet0/0/0
+ description A R1
+ ip address 5.41.75.101 255.255.255.252
+ no shutdown
+exit
+interface GigabitEthernet0/1/0
+ description A R2
+ ip address 5.41.75.105 255.255.255.252
+ no shutdown
+exit
+interface GigabitEthernet0/2/0
+ description A SMC1
+ ip address 5.41.75.97 255.255.255.252
+ no shutdown
+exit
+interface GigabitEthernet0/3/0
+ description A ISP
+ ip address 209.165.200.225 255.255.255.248
+ no shutdown
+exit
+
+ip dhcp excluded-address 5.41.74.1 5.41.74.10
+ip dhcp excluded-address 5.41.74.129 5.41.74.135
+ip dhcp excluded-address 5.41.75.1 5.41.75.5
+ip dhcp excluded-address 5.41.75.65 5.41.75.69
+ip dhcp excluded-address 5.41.72.1 5.41.72.10
+ip dhcp excluded-address 5.41.75.33 5.41.75.37
+ip dhcp excluded-address 5.41.64.1 5.41.64.10
+
+ip dhcp pool EMPLEADOS
+ network 5.41.74.0 255.255.255.128
+ default-router 5.41.74.1
+ dns-server 5.41.74.131
+exit
+ip dhcp pool FINANZAS
+ network 5.41.75.0 255.255.255.224
+ default-router 5.41.75.1
+ dns-server 5.41.74.131
+exit
+ip dhcp pool TI
+ network 5.41.75.64 255.255.255.224
+ default-router 5.41.75.65
+ dns-server 5.41.74.131
+exit
+ip dhcp pool WIFI
+ network 5.41.72.0 255.255.254.0
+ default-router 5.41.72.1
+ dns-server 5.41.74.131
+ option 43 ip 5.41.72.2
+exit
+ip dhcp pool ACADEMICOS
+ network 5.41.75.32 255.255.255.224
+ default-router 5.41.75.33
+ dns-server 5.41.74.131
+exit
+ip dhcp pool DOCENTES-ESTUDIANTES
+ network 5.41.64.0 255.255.248.0
+ default-router 5.41.64.1
+ dns-server 5.41.74.131
+exit
+
+! --- Rutas hacia redes detras de SMC1 ---
+ip route 5.41.72.0 255.255.254.0 5.41.75.98
+ip route 5.41.74.0 255.255.255.128 5.41.75.98
+ip route 5.41.74.128 255.255.255.128 5.41.75.98
+ip route 5.41.75.0 255.255.255.224 5.41.75.98
+ip route 5.41.75.64 255.255.255.224 5.41.75.98
+
+! --- Rutas hacia redes detras de R1/R2 (R2 principal, R1 flotante) ---
+ip route 5.41.64.0 255.255.248.0 5.41.75.106
+ip route 5.41.64.0 255.255.248.0 5.41.75.102 5
+ip route 5.41.75.32 255.255.255.224 5.41.75.106
+ip route 5.41.75.32 255.255.255.224 5.41.75.102 5
+ip route 5.41.75.112 255.255.255.248 5.41.75.106
+ip route 5.41.75.112 255.255.255.248 5.41.75.102 5
+
+! --- Ruta por defecto hacia el ISP ---
+ip route 0.0.0.0 0.0.0.0 209.165.200.226
+
+end
+write memory
