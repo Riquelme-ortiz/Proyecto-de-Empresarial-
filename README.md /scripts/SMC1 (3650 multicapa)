@@ -1,0 +1,128 @@
+1. SMC1 (3650 multicapa)
+================================================================================
+enable
+configure terminal
+hostname SMC1
+banner motd #Acceso restringido - Riquelme Ortiz Segura - 20260541#
+no ip domain-lookup
+ip domain-name itla.local
+enable secret Cisco123
+username Admin privilege 15 secret Cisco123
+username 20260541 privilege 15 secret Cisco123
+crypto key generate rsa modulus 1024
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+
+line vty 0 15
+ login local
+ transport input ssh
+exit
+
+ip routing
+spanning-tree mode rapid-pvst
+spanning-tree vlan 2-7 root primary
+spanning-tree portfast bpduguard default
+
+vlan 2
+ name Servidores
+vlan 3
+ name Empleados
+vlan 4
+ name Finanzas
+vlan 5
+ name TI
+vlan 6
+ name WIFI
+vlan 7
+ name Nativa
+exit
+
+! --- Seguridad DHCP snooping / DAI ---
+ip dhcp snooping
+no ip dhcp snooping information option
+ip dhcp snooping vlan 2-6
+ip arp inspection vlan 2-6
+
+! --- SVIs + DHCP relay hacia R3-DHCP ---
+interface vlan 2
+ ip address 5.41.74.129 255.255.255.128
+ ip helper-address 5.41.75.97
+ no shutdown
+exit
+interface vlan 3
+ ip address 5.41.74.1 255.255.255.128
+ ip helper-address 5.41.75.97
+ no shutdown
+exit
+interface vlan 4
+ ip address 5.41.75.1 255.255.255.224
+ ip helper-address 5.41.75.97
+ no shutdown
+exit
+interface vlan 5
+ ip address 5.41.75.65 255.255.255.224
+ ip helper-address 5.41.75.97
+ no shutdown
+exit
+interface vlan 6
+ ip address 5.41.72.1 255.255.254.0
+ ip helper-address 5.41.75.97
+ no shutdown
+exit
+
+! --- Enlace enrutado hacia R3-DHCP (puerto L3: sin snooping/DAI) ---
+interface GigabitEthernet1/1/1
+ no switchport
+ ip address 5.41.75.98 255.255.255.252
+ no shutdown
+exit
+
+! --- EtherChannel LACP (grupo 2) hacia SWM1 ---
+interface range GigabitEthernet1/0/22 - 23
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 7
+ switchport trunk allowed vlan 2-7
+ switchport nonegotiate
+ channel-group 2 mode active
+ no shutdown
+exit
+
+! CORRECCION CLAVE: trust en el Port-channel (no solo en los miembros)
+interface Port-channel2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 7
+ switchport trunk allowed vlan 2-7
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+ spanning-tree guard root
+exit
+
+! --- Trunk hacia SW3 (VLAN 6 y 7) ---
+interface GigabitEthernet1/0/24
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 7
+ switchport trunk allowed vlan 6,7
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+ spanning-tree guard root
+ no shutdown
+exit
+
+! --- Puertos sin uso: VLAN 7 y apagados ---
+interface range GigabitEthernet1/0/1 - 21 , GigabitEthernet1/1/2 - 4
+ switchport mode access
+ switchport access vlan 7
+ shutdown
+exit
+
+ip route 0.0.0.0 0.0.0.0 5.41.75.97
+
+end
+write memory
+
