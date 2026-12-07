@@ -1,0 +1,55 @@
+## 4. Tecnologías y en qué se basa cada una
+
+### VLANs e inter-VLAN routing
+Una VLAN separa una red física en dominios de broadcast lógicos. Para que las VLANs se comuniquen se necesita un dispositivo de capa 3:
+
+* **Router-on-a-stick (R1 y R2):** un enlace trunk 802.1Q con subinterfaces (`Gi0/0.300`, `.500`, `.999`).
+* **SVIs en switch multicapa (SMC1):** una interfaz virtual por VLAN con `ip routing`.
+
+### HSRP (Hot Standby Router Protocol)
+Crea un gateway virtual compartido por R1 y R2, así los hosts no cambian de gateway si un router falla.
+
+* **Gateway virtual:** primera IP utilizable (`.1` / `.33`).
+* **R1** usa la segunda y **R2** la tercera IP utilizable.
+* **R2** es el router activo (prioridad `110` con `preempt`); **R1** queda en standby (prioridad `100`).
+
+### STP / Rapid-PVST y Puente Raíz
+STP evita bucles de capa 2. Se configuró **SW2** como Root Bridge de las VLANs 300, 500 y 999 con `spanning-tree vlan 300,500,999 root primary`, para que el tráfico use el camino hacia R2 (el router activo).
+
+### LACP / EtherChannel
+Agrupa varios enlaces físicos en uno lógico (más ancho de banda y redundancia). Se usó el modo `active` (LACP, IEEE 802.3ad):
+
+* **Port-channel 1:** SW1 ↔ SW2
+* **Port-channel 2:** SMC1 ↔ SWM1
+
+### DHCP centralizado y DHCP Relay
+`R3-DHCP` tiene un pool por cada red. Como los clientes están en otras subredes, las SVIs de SMC1 y las subinterfaces de R1/R2 usan `ip helper-address` para reenviar los broadcasts DHCP hacia R3. R3 elige el pool según la IP del relay (campo `giaddr`).
+
+### Enrutamiento estático
+* **R3** tiene rutas estáticas hacia todas las redes internas (por SMC1, R1 y R2).
+* Hacia R1/R2 hay una ruta principal por **R2** (activo) y una ruta flotante por **R1** (distancia administrativa `5`).
+* **R3** tiene una ruta por defecto hacia el ISP (`209.165.200.226`).
+* **R1, R2 y SMC1** usan ruta por defecto hacia R3.
+
+### Red inalámbrica (WLC + APs)
+Los APs son *lightweight*: se unen al WLC y reciben IP por DHCP.
+
+| Perfil | AP-BIBLIOTECA | AP-LOBBY |
+| :--- | :---: | :---: |
+| **Corporativos** | ✔ | ✔ |
+| **Biblioteca** | ✔ | — |
+| **Campus** | ✔ | — |
+
+* **Seguridad:** WPA2-Personal, contraseña `Cisco123`.
+* **Acceso al WLC:** usuario `Admin`.
+
+### Seguridad
+
+| Amenaza | Mitigación |
+| :--- | :--- |
+| **Acceso no autorizado** | SSH v2, usuarios locales con `secret`, banner de advertencia |
+| **Cambio de MACs / inundación** | Port-security (máx. 2 MAC, `sticky`, violación `shutdown`) |
+| **VLAN hopping** | `switchport nonegotiate`, VLAN nativa dedicada (`7` / `999`), trunks con VLANs permitidas |
+| **DHCP spoofing / starvation** | DHCP Snooping con puertos `trust` solo en uplinks |
+| **ARP spoofing** | Dynamic ARP Inspection (DAI) |
+| **Ataques STP** | BPDU Guard y PortFast en puertos de acceso |
